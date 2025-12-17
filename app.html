@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Snake Web App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: "Georgia", serif;
+      background-color: #f8f9fa;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    h1 {
+      font-family: "Helvetica Neue", sans-serif;
+      color: #111;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    #score {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    canvas {
+      background-color: #111;
+      display: block;
+      border-radius: 8px;
+      width: 90vw;
+      max-width: 400px;
+      height: auto;
+      margin-bottom: 10px;
+    }
+
+    .button {
+      background-color: #111;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+      margin: 5px;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .button:hover {
+      background-color: #333;
+      transform: translateY(-2px);
+    }
+
+    footer {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Snake Game</h1>
+  <div id="score">Score: 0</div>
+  <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+  <!-- Restart Button -->
+  <button class="button" id="restartBtn">Restart Game</button>
+
+  <footer>
+    <a class="button" href="index.html">Back to Home</a>
+    <a class="button" href="resume.html">Resume</a>
+    
+  </footer>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const restartBtn = document.getElementById("restartBtn");
+    const scoreDisplay = document.getElementById("score");
+
+    const box = 20; 
+    const canvasSize = 400;
+    let snake, direction, food, score, game;
+
+    // Initialize Game Variables
+    function initGame() {
+      snake = [{x: 8*box, y: 8*box}];
+      direction = "RIGHT";
+      food = {x: Math.floor(Math.random() * (canvasSize/box)) * box,
+              y: Math.floor(Math.random() * (canvasSize/box)) * box};
+      score = 0;
+      scoreDisplay.textContent = "Score: 0";
+
+      if (game) clearInterval(game); // stop any existing game loop
+      game = setInterval(gameLoop, 100);
+    }
+
+    document.addEventListener("keydown", changeDirection);
+
+    function changeDirection(event) {
+      if(event.key === "ArrowUp" && direction !== "DOWN") direction = "UP";
+      else if(event.key === "ArrowDown" && direction !== "UP") direction = "DOWN";
+      else if(event.key === "ArrowLeft" && direction !== "RIGHT") direction = "LEFT";
+      else if(event.key === "ArrowRight" && direction !== "LEFT") direction = "RIGHT";
+    }
+
+    function collision(head, array) {
+      for(let i=0; i<array.length; i++) {
+        if(head.x === array[i].x && head.y === array[i].y) return true;
+      }
+      return false;
+    }
+
+    function draw() {
+      ctx.fillStyle = "#111";
+      ctx.fillRect(0, 0, canvasSize, canvasSize);
+
+      // draw snake
+      for(let i=0; i<snake.length; i++) {
+        ctx.fillStyle = (i===0) ? "#0f0" : "#0a0";
+        ctx.fillRect(snake[i].x, snake[i].y, box, box);
+        ctx.strokeStyle = "#111";
+        ctx.strokeRect(snake[i].x, snake[i].y, box, box);
+      }
+
+      // draw food
+      ctx.fillStyle = "#f00";
+      ctx.fillRect(food.x, food.y, box, box);
+    }
+
+    function update() {
+      let head = {x: snake[0].x, y: snake[0].y};
+
+      if(direction === "LEFT") head.x -= box;
+      if(direction === "RIGHT") head.x += box;
+      if(direction === "UP") head.y -= box;
+      if(direction === "DOWN") head.y += box;
+
+      // food collision
+      if(head.x === food.x && head.y === food.y) {
+        score++;
+        scoreDisplay.textContent = "Score: " + score;
+        food = {
+          x: Math.floor(Math.random() * (canvasSize/box)) * box,
+          y: Math.floor(Math.random() * (canvasSize/box)) * box
+        };
+      } else {
+        snake.pop();
+      }
+
+      snake.unshift(head);
+
+      // check collisions with walls or self
+      if(head.x < 0 || head.x >= canvasSize || head.y < 0 || head.y >= canvasSize || collision(head, snake.slice(1))) {
+        clearInterval(game);
+        alert("Game Over! Score: " + score);
+      }
+    }
+
+    function gameLoop() {
+      draw();
+      update();
+    }
+
+    // Restart button click
+    restartBtn.addEventListener("click", () => {
+      initGame();
+    });
+
+    // Start the game
+    initGame();
+  </script>
+
+</body>
+</html>
